@@ -33,6 +33,7 @@ func main() {
 	storage := flag.String("storage", "./data/storage", "root directory for volumes and snapshots")
 	authSecret := flag.String("auth-secret", "", "HMAC secret for auth tokens (env PC_AUTH_SECRET, else generated under storage)")
 	gatewayMode := flag.Bool("gateway", true, "front the API with the authenticating gateway (ports proxy, guarded terminal)")
+	webDir := flag.String("web", "./apps/web", "directory serving the desktop web UI at / (empty disables it)")
 	heartbeatTimeout := flag.Duration("heartbeat-timeout", node.DefaultHeartbeatTimeout, "liveness window after which a silent node is marked OFFLINE")
 	sweepInterval := flag.Duration("sweep-interval", 10*time.Second, "how often stale nodes are expired (non-positive disables the sweeper)")
 	flag.Parse()
@@ -84,13 +85,17 @@ func main() {
 		controller.WithScheduler(scheduler.New(nodes)))
 
 	log.Printf("api: listening on %s (store %s, storage %s)", *addr, *data, *storage)
-	apiSrv := api.NewServer(ctrl, api.WithNodes(nodes), api.WithAuth(authSvc))
+	apiSrv := api.NewServer(ctrl, api.WithNodes(nodes), api.WithAuth(authSvc), api.WithEventBus(bus))
 	var handler http.Handler = apiSrv
 	if *gatewayMode {
 		handler = gateway.New(gateway.NewRegistry(), apiSrv, gateway.WithAuth(authSvc))
 		log.Printf("api: gateway in front (ports proxy on; only login and healthz stay open)")
 	}
-	if err := http.ListenAndServe(*addr, handler); err != nil {
+	root := newRootHandler(handler, *webDir)
+	if *webDir != "" {
+		log.Printf("api: desktop UI served from %s", *webDir)
+	}
+	if err := http.ListenAndServe(*addr, root); err != nil {
 		log.Fatalf("api: serve: %v", err)
 	}
 }

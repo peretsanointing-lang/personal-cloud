@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Personal Cloud — votre ordinateur comme environnement persistant, piloté depuis n'importe quel écran.">
+<meta name="theme-color" content="#0a1128">
+<title>Personal Cloud — Votre ordinateur, partout</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23131715'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23d99a4e' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%23d99a4e'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/css/desktop.css">
+</head>
+<body data-wall="nuit" data-theme="dark">
+<noscript>Personal Cloud a besoin de JavaScript pour afficher votre bureau.</noscript>
+
+<!-- Écran de démarrage -->
+<div id="boot" role="status" aria-label="Démarrage">
+  <div class="boot-card">
+    <div class="boot-logo" aria-hidden="true"></div>
+    <p class="boot-name">Personal Cloud</p>
+    <p class="boot-sub">Votre ordinateur est un environnement, pas un appareil.</p>
+    <div class="boot-bar"><span id="boot-fill"></span></div>
+    <p class="boot-status" id="boot-status">Connexion au plan de contrôle…</p>
+  </div>
+</div>
+
+<!-- Écran verrouillé -->
+<div id="lock" hidden>
+  <div class="lock-shade"></div>
+  <div class="lock-center">
+    <p class="lock-time" id="lock-time">00:00</p>
+    <p class="lock-date" id="lock-date"></p>
+    <button class="lock-enter" id="lock-enter" type="button">
+      <span class="avatar" aria-hidden="true">PC</span>
+      <span>Ouvrir votre session</span>
+    </button>
+    <p class="lock-hint" id="lock-hint">Vos espaces vous attendent tels que vous les avez laissés.</p>
+  </div>
+</div>
+
+<!-- Bureau -->
+<div id="desktop" hidden>
+  <div id="wallpaper" aria-hidden="true"><i class="stars"></i><i class="sun"></i><i class="floor"></i></div>
+
+  <header id="menubar">
+    <div class="menu-left">
+      <button id="menu-logo" type="button" aria-label="Menu Personal Cloud" aria-haspopup="menu"></button>
+      <span id="menu-app">Bureau</span>
+    </div>
+    <div class="menu-right">
+      <button id="net-pill" class="pill" type="button" title="État de la liaison au serveur">
+        <span class="dot" aria-hidden="true"></span><span id="net-label">Connexion…</span>
+      </button>
+      <button id="menu-search" type="button" aria-label="Rechercher (Ctrl+K)">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      </button>
+      <span id="menu-clock" title="">--:--</span>
+      <button id="menu-lock" type="button" aria-label="Verrouiller la session">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      </button>
+    </div>
+    <nav id="logo-menu" hidden>
+      <button type="button" data-act="about">À propos de ce cloud</button>
+      <button type="button" data-act="settings">Réglages…</button>
+      <button type="button" data-act="lock">Verrouiller</button>
+    </nav>
+  </header>
+
+  <main id="stage">
+    <div id="icons" aria-label="Icônes du bureau"></div>
+    <section id="session-card" aria-label="État de la session">
+      <p class="card-kicker">Session persistante</p>
+      <p class="card-title">Le même bureau,<br>sur tous vos écrans.</p>
+      <dl class="card-stats">
+        <div><dt>Espaces</dt><dd id="stat-ws">–</dd></div>
+        <div><dt>Nœuds</dt><dd id="stat-nodes">–</dd></div>
+        <div><dt>Flux live</dt><dd id="stat-stream">–</dd></div>
+      </dl>
+      <p class="card-note" id="session-note">Connexion au serveur…</p>
+    </section>
+    <div id="windows" aria-live="off"></div>
+  </main>
+
+  <nav id="dock" aria-label="Applications"></nav>
+
+  <div id="spotlight" hidden>
+    <div class="spot-box" role="dialog" aria-label="Recherche">
+      <input id="spot-input" type="text" placeholder="Rechercher apps, espaces, actions…" autocomplete="off" spellcheck="false">
+      <ul id="spot-list" role="listbox"></ul>
+      <p class="spot-foot"><kbd>↵</kbd> ouvrir · <kbd>↑↓</kbd> naviguer · <kbd>échap</kbd> fermer</p>
+    </div>
+  </div>
+
+  <div id="toasts" aria-live="polite"></div>
+</div>
+
+<script type="module" src="/js/desktop.js"></script>
+</body>
+</html>

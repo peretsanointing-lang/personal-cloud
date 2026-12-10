@@ -19,6 +19,7 @@ import (
 	"strings"
 
 	"github.com/phaladamou/personal-cloud/compute/node"
+	"github.com/phaladamou/personal-cloud/packages/protocol"
 	"github.com/phaladamou/personal-cloud/packages/types"
 	"github.com/phaladamou/personal-cloud/runtime/container"
 	"github.com/phaladamou/personal-cloud/services/api/internal/ws"
@@ -35,6 +36,7 @@ type Server struct {
 	ctrl  *controller.Controller
 	nodes *node.Registry
 	auth  *auth.Service
+	bus   *protocol.EventBus
 	mux   *http.ServeMux
 }
 
@@ -47,6 +49,12 @@ func WithNodes(r *node.Registry) Option {
 	return func(s *Server) { s.nodes = r }
 }
 
+// WithEventBus attaches the domain event bus serving GET /v1/events.
+// Without it the events endpoint answers 501.
+func WithEventBus(b *protocol.EventBus) Option {
+	return func(s *Server) { s.bus = b }
+}
+
 // NewServer builds a Server over ctrl and registers its routes.
 func NewServer(ctrl *controller.Controller, opts ...Option) *Server {
 	s := &Server{ctrl: ctrl, mux: http.NewServeMux()}
@@ -54,6 +62,7 @@ func NewServer(ctrl *controller.Controller, opts ...Option) *Server {
 		opt(s)
 	}
 	s.mux.HandleFunc("GET /healthz", s.healthz)
+	s.mux.HandleFunc("GET /v1/events", s.streamEvents)
 	s.mux.HandleFunc("POST /v1/workspaces", s.createWorkspace)
 	s.mux.HandleFunc("GET /v1/workspaces", s.listWorkspaces)
 	s.mux.HandleFunc("GET /v1/workspaces/{id}", s.getWorkspace)

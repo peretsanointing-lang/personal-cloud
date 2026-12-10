@@ -20,17 +20,22 @@ func WithAuth(a *auth.Service) Option {
 }
 
 // bearerToken extracts the bearer token of the Authorization header,
-// or "" when the header is missing or malformed.
+// or "" when the header is missing or malformed. On GET requests it
+// falls back to the ?token= query parameter: browser EventSource and
+// WebSocket clients cannot set headers, so the events stream and the
+// exec upgrade authenticate that way. Mutations always require the
+// header, keeping tokens out of URLs that change state.
 func bearerToken(r *http.Request) string {
-	h := r.Header.Get("Authorization")
-	if h == "" {
+	if h := r.Header.Get("Authorization"); h != "" {
+		if token, ok := strings.CutPrefix(h, "Bearer "); ok {
+			return strings.TrimSpace(token)
+		}
 		return ""
 	}
-	token, ok := strings.CutPrefix(h, "Bearer ")
-	if !ok || strings.TrimSpace(token) == "" {
-		return ""
+	if r.Method == http.MethodGet {
+		return strings.TrimSpace(r.URL.Query().Get("token"))
 	}
-	return strings.TrimSpace(token)
+	return ""
 }
 
 // authRoutes registers the login and revoke endpoints. Login stays open

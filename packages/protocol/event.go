@@ -45,6 +45,17 @@ func (t EventType) String() string {
 	return string(t)
 }
 
+// AllEventTypes returns every known event type, for subscribers that
+// want the whole stream (such as the SSE endpoint).
+func AllEventTypes() []EventType {
+	return []EventType{
+		EventWorkspaceCreated, EventWorkspaceStarted, EventWorkspaceStopped,
+		EventProcessStarted, EventProcessStdout, EventProcessExited,
+		EventFileChanged, EventSnapshotCreated,
+		EventNodeConnected, EventNodeDisconnected,
+	}
+}
+
 // Event is the envelope of every domain event. Payload carries the
 // event-specific data as raw JSON.
 type Event struct {
